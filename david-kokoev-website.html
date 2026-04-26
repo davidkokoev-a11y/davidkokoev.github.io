@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>David Kokoev — IT Helpdesk</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #00ff88;
+    --green-dim: #00cc6a;
+    --dark: #0a0e0c;
+    --panel: #111714;
+    --panel2: #161d19;
+    --border: #1e2e24;
+    --text: #d4f0e0;
+    --muted: #6b8c77;
+    --accent: #ff5f40;
+    --mono: 'JetBrains Mono', monospace;
+    --syne: 'Syne', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,0.015) 2px, rgba(0,255,136,0.015) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 56px;
+    background: rgba(10,14,12,0.92);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .nav-logo { font-family: var(--syne); font-size: 18px; font-weight: 800; color: var(--green); letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--green); }
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 7rem 2.5rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(0,255,136,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,136,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  .hero-content { position: relative; max-width: 760px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.2);
+    color: var(--green); font-size: 11px; padding: 4px 12px; border-radius: 3px;
+    margin-bottom: 1.5rem; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  h1 { font-family: var(--syne); font-size: clamp(42px, 8vw, 80px); font-weight: 800; line-height: 1.0; color: #fff; letter-spacing: -2px; margin-bottom: 0.5rem; }
+  h1 .highlight { color: var(--green); display: block; }
+  .hero-sub { font-size: 15px; color: var(--muted); max-width: 500px; margin: 1.5rem 0 2.5rem; line-height: 1.8; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 3px; font-family: var(--mono); font-size: 13px; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+  .btn-primary { background: var(--green); color: var(--dark); font-weight: 700; border: none; }
+  .btn-primary:hover { background: var(--green-dim); }
+  .btn-ghost { background: transparent; color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+  .btn-ghost:hover { border-color: var(--green); background: rgba(0,255,136,0.05); }
+  .cert-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(255,95,64,0.08); border: 1px solid rgba(255,95,64,0.25);
+    border-radius: 4px; padding: 8px 16px; margin-top: 1.5rem;
+    font-size: 12px; color: var(--accent);
+  }
+  .cert-badge .cert-icon { font-size: 18px; }
+  .cert-badge strong { color: #fff; }
+  section { padding: 5rem 2.5rem; max-width: 900px; margin: 0 auto; }
+  .section-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 3rem; }
+  .section-num { font-size: 11px; color: var(--accent); letter-spacing: 0.12em; }
+  h2 { font-family: var(--syne); font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+  .about-text p { color: var(--muted); line-height: 1.9; margin-bottom: 1rem; }
+  .about-text p strong { color: var(--text); font-weight: 700; }
+  .skills-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; }
+  .skills-panel h3 { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); margin-bottom: 1rem; }
+  .skill-item { margin-bottom: 0.75rem; }
+  .skill-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--text); }
+  .skill-pct { color: var(--green); }
+  .skill-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .skill-fill { height: 100%; background: var(--green); border-radius: 2px; }
+  .cert-card {
+    background: var(--panel);
+    border: 1px solid rgba(255,95,64,0.25);
+    border-radius: 6px;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .cert-logo {
+    width: 72px; height: 72px;
+    background: rgba(255,95,64,0.1);
+    border: 1px solid rgba(255,95,64,0.2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+  }
+  .cert-body h3 { font-family: var(--syne); font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .cert-body .cert-sub { font-size: 12px; color: var(--accent); letter-spacing: 0.08em; margin-bottom: 0.75rem; }
+  .cert-body p { font-size: 13px; color: var(--muted); line-height: 1.75; }
+  .progress-wrap { margin-top: 1rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .progress-label span { color: var(--green); }
+  .progress-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 3px; width: 45%; }
+  .learning-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+  .learn-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 1.25rem; transition: border-color 0.2s;
+  }
+  .learn-card:hover { border-color: rgba(0,255,136,0.25); }
+  .learn-icon { font-size: 22px; margin-bottom: 0.5rem; }
+  .learn-card h3 { font-family: var(--syne); font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .learn-card p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .contact-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 1.5rem; display: flex; align-items: center; gap: 1rem;
+    text-decoration: none; transition: all 0.2s; cursor: pointer;
+  }
+  .contact-card:hover { border-color: rgba(0,255,136,0.3); transform: translateX(4px); }
+  .contact-icon { width: 40px; height: 40px; border-radius: 6px; background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.15); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .contact-info { min-width: 0; }
+  .contact-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2px; }
+  .contact-value { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  footer { border-top: 1px solid var(--border); padding: 2rem 2.5rem; text-align: center; font-size: 12px; color: var(--muted); }
+  footer span { color: var(--green); }
+  .cursor-blink { display: inline-block; width: 3px; height: 1em; background: var(--green); vertical-align: text-bottom; animation: blink 1s step-end infinite; margin-left: 2px; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @media (max-width: 640px) {
+    .about-grid, .contact-grid { grid-template-columns: 1fr; }
+    .cert-card { grid-template-columns: 1fr; text-align: center; }
+    nav { padding: 0 1rem; }
+    .nav-links { gap: 1rem; }
+    section { padding: 3rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">D<span>.</span>Kokoev</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#certifications">Certs</a></li>
+    <li><a href="#learning">Learning</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Open to entry-level opportunities</div>
+    <h1>
+      David Kokoev
+      <span class="highlight">IT Helpdesk<span class="cursor-blink"></span></span>
+    </h1>
+    <p class="hero-sub">
+      Passionate about technology, troubleshooting, and helping people solve problems. Currently building my foundation with CompTIA A+ and looking for my first IT role.
+    </p>
+    <div class="hero-btns">
+      <a class="btn btn-primary" href="#contact">Get in touch →</a>
+      <a class="btn btn-ghost" href="#certifications">My certifications</a>
+    </div>
+    <div class="cert-badge">
+      <span class="cert-icon">🎯</span>
+      <span>Currently studying: <strong>CompTIA A+</strong> — in progress</span>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header">
+    <span class="section-num">01 //</span>
+    <h2>About me</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>Hi, I'm <strong>David Kokoev</strong> — an aspiring IT Helpdesk Specialist based in <strong>Stevenson Ranch, California</strong>.</p>
+      <p>I'm passionate about how technology works and love the problem-solving that comes with IT support. I'm self-motivated and currently investing my time in building a <strong>solid technical foundation</strong> through CompTIA A+ certification.</p>
+      <p>I'm eager to bring <strong>energy, reliability, and a fast learning curve</strong> to my first IT role, and grow into a well-rounded support professional.</p>
+    </div>
+    <div class="skills-panel">
+      <h3>// Skills &amp; tools</h3>
+      <div class="skill-item">
+        <div class="skill-row"><span>Windows troubleshooting</span><span class="skill-pct">70%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:70%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-row"><span>Hardware fundamentals</span><span class="skill-pct">65%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:65%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-row"><span>Networking basics</span><span class="skill-pct">55%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:55%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-row"><span>Customer communication</span><span class="skill-pct">90%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-row"><span>Problem solving</span><span class="skill-pct">85%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="section-header">
+    <span class="section-num">02 //</span>
+    <h2>Certifications</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="cert-card">
+    <div class="cert-logo">🏆</div>
+    <div class="cert-body">
+      <h3>CompTIA A+</h3>
+      <div class="cert-sub">CompTIA · In progress · 2025</div>
+      <p>
+        The industry-standard certification for IT support professionals, covering hardware, operating systems, networking, security, and troubleshooting. Completing both Core 1 (220-1101) and Core 2 (220-1102) exams.
+      </p>
+      <div class="progress-wrap">
+        <div class="progress-label">Study progress <span>~45%</span></div>
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEARNING -->
+<section id="learning">
+  <div class="section-header">
+    <span class="section-num">03 //</span>
+    <h2>What I'm learning</h2>
+    <div class="section-line"></div>
+  </div>
+  <p style="color:var(--muted); margin-bottom:2rem; font-size:13px;">
+    Actively building skills every day across these areas:
+  </p>
+  <div class="learning-grid">
+    <div class="learn-card">
+      <div class="learn-icon">🖥</div>
+      <h3>Hardware &amp; components</h3>
+      <p>CPUs, RAM, storage, motherboards — how they work and how to replace or upgrade them.</p>
+    </div>
+    <div class="learn-card">
+      <div class="learn-icon">🪟</div>
+      <h3>Operating systems</h3>
+      <p>Windows 10/11 installation, configuration, and troubleshooting common OS issues.</p>
+    </div>
+    <div class="learn-card">
+      <div class="learn-icon">🌐</div>
+      <h3>Networking basics</h3>
+      <p>TCP/IP, DNS, DHCP, subnetting, and how devices communicate on a network.</p>
+    </div>
+    <div class="learn-card">
+      <div class="learn-icon">🔒</div>
+      <h3>Security fundamentals</h3>
+      <p>Malware types, best practices, social engineering, and basic endpoint security.</p>
+    </div>
+    <div class="learn-card">
+      <div class="learn-icon">🛠</div>
+      <h3>Troubleshooting methodology</h3>
+      <p>Structured approach to diagnosing and resolving technical issues step by step.</p>
+    </div>
+    <div class="learn-card">
+      <div class="learn-icon">☁</div>
+      <h3>Cloud &amp; virtualization</h3>
+      <p>Intro to cloud concepts (IaaS, SaaS, PaaS) and basic virtual machine setup.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header">
+    <span class="section-num">04 //</span>
+    <h2>Contact</h2>
+    <div class="section-line"></div>
+  </div>
+  <p style="color:var(--muted); margin-bottom:2rem; font-size:14px;">
+    I'm actively looking for entry-level IT helpdesk opportunities. Reach out and let's talk!
+  </p>
+  <div class="contact-grid">
+    <a class="contact-card" href="mailto:dkokoev700@gmail.com">
+      <div class="contact-icon">✉</div>
+      <div class="contact-info">
+        <div class="contact-label">Email</div>
+        <div class="contact-value">dkokoev700@gmail.com</div>
+      </div>
+    </a>
+    <a class="contact-card" href="https://linkedin.com/in/davidkokoev" target="_blank">
+      <div class="contact-icon">💼</div>
+      <div class="contact-info">
+        <div class="contact-label">LinkedIn</div>
+        <div class="contact-value">linkedin.com/in/davidkokoev</div>
+      </div>
+    </a>
+    <div class="contact-card">
+      <div class="contact-icon">📍</div>
+      <div class="contact-info">
+        <div class="contact-label">Location</div>
+        <div class="contact-value">Stevenson Ranch, CA 91381</div>
+      </div>
+    </div>
+    <div class="contact-card">
+      <div class="contact-icon">🎯</div>
+      <div class="contact-info">
+        <div class="contact-label">Status</div>
+        <div class="contact-value">Open to opportunities</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Built with passion for IT &nbsp;·&nbsp; <span>David Kokoev</span> &nbsp;·&nbsp; 2026
+</footer>
+
+</body>
+</html>
